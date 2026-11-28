@@ -1,0 +1,340 @@
+<header>
+    <nav class="navbar">
+
+        <a href="#inicio" class="logo">
+            DRAGON BALL <span>Z</span>
+        </a>
+
+        <div class="menu">
+            <a href="#inicio">Inicio</a>
+            <a href="#personajes-section">Personajes</a>
+        </div>
+
+    </nav>
+</header>
+
+<section class="hero" id="inicio">
+
+    <div class="hero-content">
+
+        <span class="etiqueta">
+            DESCUBRE UN NUEVO UNIVERSO
+        </span>
+
+        <h1>Dragon Ball <span>Universe</span></h1>
+
+        <p>
+            Explora el universo de Dragon Ball,
+            conoce a sus personajes, razas,
+            poderes y mucho más.
+        </p>
+
+        <a href="#personajes-section" class="btn">
+            Explorar personajes
+        </a>
+
+    </div>
+
+    @if (goku(); as personaje) {
+
+        <img
+            [src]="personaje.image"
+            [alt]="personaje.name"
+        >
+
+    }
+
+</section>
+
+<main id="personajes-section">
+
+    <div class="section-title">
+
+        <h2>Explora los personajes</h2>
+
+        <p>Descubre a tus personajes favoritos.</p>
+
+    </div>
+
+    <div class="buscador">
+
+        <input
+            type="search"
+            placeholder="Buscar personaje..."
+            aria-label="Buscar personaje"
+            [ngModel]="buscar()"
+            (ngModelChange)="buscar.set($event)"
+        >
+
+        <select
+            aria-label="Filtrar por especie"
+            [ngModel]="filtroRaza()"
+            (ngModelChange)="filtroRaza.set($event)"
+        >
+
+            <option value="">Todas las especies</option>
+
+            @for (raza of razas(); track raza) {
+
+                <option [value]="raza">
+                    {{ raza }}
+                </option>
+
+            }
+
+        </select>
+
+        <select
+            aria-label="Filtrar por género"
+            [ngModel]="filtroGenero()"
+            (ngModelChange)="filtroGenero.set($event)"
+        >
+
+            <option value="">Todos los géneros</option>
+
+            @for (genero of generos(); track genero) {
+
+                <option [value]="genero">
+                    {{ genero }}
+                </option>
+
+            }
+
+        </select>
+
+        <button
+            id="limpiar-filtros"
+            (click)="limpiarFiltros()"
+        >
+            Limpiar filtros
+        </button>
+
+    </div>
+
+    @if (cargando()) {
+
+        <p id="estado" role="status">
+            Cargando personajes...
+        </p>
+
+    } @else if (error()) {
+
+        <p id="estado" role="alert">
+            {{ error() }}
+        </p>
+
+        <button class="btn-detalle"
+                (click)="obtenerPersonajes()">
+            Reintentar
+        </button>
+
+    } @else {
+
+        <p id="estado" role="status">
+            {{ personajesFiltrados().length }}
+            personajes encontrados
+        </p>
+
+        <div class="personajes-grid">
+
+            @for (
+                personaje of personajesFiltrados();
+                track personaje.id
+            ) {
+
+                <article class="card">
+
+                    <div class="card-imagen">
+
+                        <img
+                            [src]="personaje.image"
+                            [alt]="personaje.name"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                    <div class="card-info">
+
+                        <h3>{{ personaje.name }}</h3>
+
+                        <span class="raza">
+                            {{ personaje.race }}
+                        </span>
+
+                        <p>
+                            <strong>Género:</strong>
+                            {{ personaje.gender }}
+                        </p>
+
+                        <p>
+                            <strong>Ki:</strong>
+                            {{ personaje.ki }}
+                        </p>
+
+                        <p>
+                            <strong>Ki máximo:</strong>
+                            {{ personaje.maxKi }}
+                        </p>
+
+                        <p>
+                            <strong>Afiliación:</strong>
+                            {{ personaje.affiliation }}
+                        </p>
+
+                        <button
+                            class="btn-detalle"
+                            (click)="verPersonaje(
+                                personaje.id,
+                                modalPersonaje
+                            )"
+                        >
+                            Ver personaje
+                        </button>
+
+                    </div>
+
+                </article>
+
+            } @empty {
+
+                <p>No se encontraron personajes.</p>
+
+            }
+
+        </div>
+
+    }
+
+</main>
+
+<dialog
+    #modalPersonaje
+    class="modal"
+    aria-label="Información del personaje"
+    (close)="alCerrarModal()"
+    (click)="cerrarDesdeFondo($event, modalPersonaje)"
+>
+
+    <button
+        class="cerrar-modal"
+        aria-label="Cerrar ventana"
+        (click)="cerrarModal(modalPersonaje)"
+    >
+        &times;
+    </button>
+
+    @if (cargandoDetalle()) {
+
+        <p role="status">
+            Cargando información del personaje...
+        </p>
+
+    } @else if (errorDetalle()) {
+
+        <p role="alert">{{ errorDetalle() }}</p>
+
+    } @else if (personajeSeleccionado(); as personaje) {
+
+        <div class="detalle-principal">
+
+            <img
+                class="detalle-imagen"
+                [src]="personaje.image"
+                [alt]="personaje.name"
+            >
+
+            <div class="detalle-info">
+
+                <h2>{{ personaje.name }}</h2>
+
+                <span class="raza">
+                    {{ personaje.race }}
+                </span>
+
+                <p>
+                    <strong>Género:</strong>
+                    {{ personaje.gender }}
+                </p>
+
+                <p>
+                    <strong>Ki:</strong>
+                    {{ personaje.ki }}
+                </p>
+
+                <p>
+                    <strong>Ki máximo:</strong>
+                    {{ personaje.maxKi }}
+                </p>
+
+                <p>
+                    <strong>Afiliación:</strong>
+                    {{ personaje.affiliation }}
+                </p>
+
+                <p>
+                    <strong>Planeta de origen:</strong>
+                    {{ personaje.originPlanet?.name
+                       || 'Desconocido' }}
+                </p>
+
+            </div>
+
+        </div>
+
+        <h3>Descripción</h3>
+
+        <p class="descripcion">
+            {{ personaje.description
+               || 'Sin descripción disponible.' }}
+        </p>
+
+        <h3 class="titulo-transformaciones">
+            Transformaciones
+        </h3>
+
+        <div class="transformaciones-grid">
+
+            @for (
+                transformacion of personaje.transformations ?? [];
+                track transformacion.id
+            ) {
+
+                <div class="transformacion">
+
+                    <img
+                        [src]="transformacion.image"
+                        [alt]="transformacion.name"
+                        loading="lazy"
+                    >
+
+                    <h4>{{ transformacion.name }}</h4>
+
+                    <p>Ki: {{ transformacion.ki }}</p>
+
+                </div>
+
+            } @empty {
+
+                <p>
+                    Este personaje no tiene
+                    transformaciones registradas.
+                </p>
+
+            }
+
+        </div>
+
+    }
+
+</dialog>
+
+<footer>
+
+    <h3>Dragon Ball Universe</h3>
+
+    <p>Proyecto académico desarrollado con Angular.</p>
+
+    <p>Información obtenida de Dragon Ball API.</p>
+
+</footer>
